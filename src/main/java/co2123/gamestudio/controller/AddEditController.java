@@ -122,8 +122,8 @@ public class AddEditController {
         return "redirect:/studio?id=" + id;
     }
 
-//    GAME
 
+//    GAME
     @RequestMapping("newGame")
     public String newGameForm(@RequestParam Integer id, Model model) {
         Studio foundStudio = findStudio(id);
@@ -165,7 +165,6 @@ public class AddEditController {
     }
 
 //    REVIEW
-
     @RequestMapping("newReview")
     public String newReview(@RequestParam Integer studioid, @RequestParam Integer gameid, Model model) {
         Studio foundStudio = findStudio(studioid);
@@ -246,7 +245,6 @@ public class AddEditController {
     }
 
 //    AWARD
-
     @RequestMapping("newAward")
     public String newAward(@RequestParam Integer studioid, Model model) {
         Optional<Studio> foundStudio = studioRepo.findById(studioid);
@@ -292,7 +290,6 @@ public class AddEditController {
 
 
 //    GAME
-
     @RequestMapping("editGame")
     public String editGameForm(@RequestParam Integer studioid, @RequestParam Integer gameid, Model model) {
         Studio foundStudio = findStudio(studioid);
@@ -317,6 +314,7 @@ public class AddEditController {
         model.addAttribute("genres", GameStudioApplication.genreList);
         return "forms/editGame";
     }
+
     @RequestMapping("editedGame")
     public String submittedEditGameForm(@RequestParam Integer studioid, @RequestParam Integer gameid, @RequestParam(required = false) List<Integer> genreIds, @ModelAttribute Game game, Model model) {
         Studio foundStudio = findStudio(studioid);
@@ -355,8 +353,8 @@ public class AddEditController {
         model.addAttribute("studio", foundStudio);
         return "redirect:/studio?id=" + studioid;
     }
-//    REVIEW
 
+    //    REVIEW
     @RequestMapping("editReview")
     public String editReview(@RequestParam Integer studioId, @RequestParam Integer reviewId, Model model) {
         Studio foundStudio = findStudio(studioId);
@@ -405,8 +403,7 @@ public class AddEditController {
         model.addAttribute("studio", foundStudio);
         return "redirect:/studio?id=" + studioId;
     }
-//    SCREENSHOT
-
+    //    SCREENSHOT
     @RequestMapping("editScreenshot")
     public String editScreenshot(@RequestParam Integer screenshotId, Model model) {
         Screenshot foundScreenshot = null;
@@ -451,44 +448,54 @@ public class AddEditController {
 
     @RequestMapping("editAward")
     public String editAward(@RequestParam Integer awardId, Model model) {
-        Award foundAward = null;
-        for(Award a : GameStudioApplication.awardList){
-            if(a.getId() == awardId){
-                foundAward = a;
-            }
-        }
-
-        if (foundAward == null) {
+        Optional<Award> foundAward = awardRepo.findById(awardId);
+        if (foundAward.isEmpty()) {
             return "redirect:/admin";
         }
+//        Award foundAward = null;
+//        for(Award a : GameStudioApplication.awardList){
+//            if(a.getId() == awardId){
+//                foundAward = a;
+//            }
+//        }
+//
+//        if (foundAward == null) {
+//            return "redirect:/admin";
+//        }
 
-        model.addAttribute("award", foundAward);
+        model.addAttribute("award", foundAward.get());
         return "forms/editAward";
     }
 //    AWARD
 
     @RequestMapping("editedAward")
     public String editedAward(@RequestParam Integer awardId, @ModelAttribute Award award, Model model) {
-        Award foundAward = null;
-        for(Award a : GameStudioApplication.awardList){
-            if(a.getId() == awardId){
-                foundAward = a;
-            }
-        }
-
-        if (foundAward == null) {
+        Optional<Award> foundAward = awardRepo.findById(awardId);
+        if (foundAward.isEmpty()) {
             return "redirect:/admin";
         }
+//        Award foundAward = null;
+//        for(Award a : GameStudioApplication.awardList){
+//            if(a.getId() == awardId){
+//                foundAward = a;
+//            }
+//        }
 
-        foundAward.setTitle(award.getTitle());
-        foundAward.setYear(award.getYear());
+//        if (foundAward == null) {
+//            return "redirect:/admin";
+//        }
+        Award existingAward = foundAward.get();
 
-        Studio foundStudio = findStudio(foundAward.getStudio().getId());
+        existingAward.setTitle(award.getTitle());
+        existingAward.setYear(award.getYear());
+
+        awardRepo.save(existingAward);
+        Studio foundStudio = existingAward.getStudio();
         if (foundStudio == null) {
             return "redirect:/admin";
         }
 
-        model.addAttribute("studio", foundStudio);
+//        model.addAttribute("studio", foundStudio);
         return "redirect:/studio?id=" + foundStudio.getId();
     }
 
