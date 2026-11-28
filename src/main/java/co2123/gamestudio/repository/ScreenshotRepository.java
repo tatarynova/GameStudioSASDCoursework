@@ -1,4 +1,7 @@
 package co2123.gamestudio.repository;
 
-public interface ScreenshotRepository {
+import co2123.gamestudio.model.Screenshot;
+import org.springframework.data.repository.CrudRepository;
+
+public interface ScreenshotRepository extends CrudRepository<Screenshot,Integer> {
 }

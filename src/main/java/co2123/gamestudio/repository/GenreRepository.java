@@ -1,4 +1,7 @@
 package co2123.gamestudio.repository;
 
-public interface GenreRepository {
+import co2123.gamestudio.model.Genre;
+import org.springframework.data.repository.CrudRepository;
+
+public interface GenreRepository extends CrudRepository<Genre,Integer> {
 }

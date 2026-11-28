@@ -2,6 +2,8 @@ package co2123.gamestudio;
 
 import co2123.gamestudio.model.*;
 import co2123.gamestudio.repository.AwardRepository;
+import co2123.gamestudio.repository.GenreRepository;
+import co2123.gamestudio.repository.ScreenshotRepository;
 import co2123.gamestudio.repository.StudioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -16,17 +18,19 @@ import java.util.List;
 @SpringBootApplication
 public class GameStudioApplication implements CommandLineRunner {
 
+//    AWARDS updated
     @Autowired private AwardRepository awardRepo;
-//    public static List<Award> awardList = new ArrayList<>();
-
+//    GAME
     public static List<Game> gameList = new ArrayList<>();
-    public static List<Screenshot> screenshotList = new ArrayList<>();
+//    SCREENSHOT updated
+    @Autowired private ScreenshotRepository screenshotRepo;
+//    REVIEW
     public static List<Review> reviewList = new ArrayList<>();
-    public static List<Genre> genreList = new ArrayList<>();
-
+//    GENRE updated
+    @Autowired private GenreRepository genreRepo;
+//    STUDIO AND STUDIO PROFILE updated
     @Autowired private StudioRepository studioRepo;
-//    public static List<Studio> studioList = new ArrayList<>();
-//    public static List<StudioProfile> studioprofileList = new ArrayList<>();
+
 
     public static void main(String[] args) {
         SpringApplication.run(GameStudioApplication.class, args);
@@ -60,8 +64,10 @@ public class GameStudioApplication implements CommandLineRunner {
 //        adventure.setId(2);
         adventure.setName("Adventure");
 
-        genreList.add(strategy);
-        genreList.add(adventure);
+//        genreList.add(strategy);
+//        genreList.add(adventure);
+        genreRepo.save(adventure);
+        genreRepo.save(strategy);
 
         //Creating 2 Games then saving the studio with games
         Game sillyChess = new Game();
@@ -124,8 +130,10 @@ public class GameStudioApplication implements CommandLineRunner {
         funkyAdventureScreenshot.setDescription("Dr. Funky poses.");
         funkyAdventureScreenshot.setStudio(studio);
 
-        screenshotList.add(sillyChessScreenshot);
-        screenshotList.add(funkyAdventureScreenshot);
+        screenshotRepo.save(sillyChessScreenshot);
+//        screenshotList.add(sillyChessScreenshot);
+        screenshotRepo.save(funkyAdventureScreenshot);
+//        screenshotList.add(funkyAdventureScreenshot);
 
         //Creating 2 Awards
         Award award1 = new Award();
@@ -170,8 +178,10 @@ public class GameStudioApplication implements CommandLineRunner {
 //        educational.setId(4);
         educational.setName("Educational");
 
-        genreList.add(simulation);
-        genreList.add(educational);
+//        genreList.add(simulation);
+//        genreList.add(educational);
+        genreRepo.save(simulation);
+        genreRepo.save(educational);
 
         //Creating 3 Games
         Game marketManager = new Game();
@@ -263,9 +273,12 @@ public class GameStudioApplication implements CommandLineRunner {
         codeQuestScreenshot.setDescription("Image of code and a cute plush toy.");
         codeQuestScreenshot.setStudio(studio2);
 
-        screenshotList.add(marketScreenshot);
-        screenshotList.add(gardenScreenshot);
-        screenshotList.add(codeQuestScreenshot);
+        screenshotRepo.save(marketScreenshot);
+        screenshotRepo.save(gardenScreenshot);
+        screenshotRepo.save(codeQuestScreenshot);
+//        screenshotList.add(marketScreenshot);
+//        screenshotList.add(gardenScreenshot);
+//        screenshotList.add(codeQuestScreenshot);
 
         //Creating an Award
         Award award3 = new Award();
@@ -302,8 +315,10 @@ public class GameStudioApplication implements CommandLineRunner {
 //        narrative.setId(6);
         narrative.setName("Narrative");
 
-        genreList.add(narrative);
-        genreList.add(puzzle);
+//        genreList.add(narrative);
+//        genreList.add(puzzle);
+        genreRepo.save(puzzle);
+        genreRepo.save(narrative);
 
         //Creating 3 Games
         Game clockworkMaze = new Game();
@@ -393,8 +408,10 @@ public class GameStudioApplication implements CommandLineRunner {
         motobearScreenshot.setDescription("Teddy bear in a car.");
         motobearScreenshot.setStudio(studio3);
 
-        screenshotList.add(clockworkScreenshot);
-        screenshotList.add(motobearScreenshot);
+        screenshotRepo.save(clockworkScreenshot);
+        screenshotRepo.save(motobearScreenshot);
+//        screenshotList.add(clockworkScreenshot);
+//        screenshotList.add(motobearScreenshot);
 
         //Creating an Award
         Award award4 = new Award();
@@ -415,9 +432,9 @@ public class GameStudioApplication implements CommandLineRunner {
         clockworkMaze.setReviews(new ArrayList<>(List.of(review6)));
         motoBear.setReviews(new ArrayList<>(Arrays.asList(review7, review8)));
 
-        studio.setScreenshots(new ArrayList<>(Arrays.asList(sillyChessScreenshot, funkyAdventureScreenshot)));
-        studio2.setScreenshots(new ArrayList<>(Arrays.asList(marketScreenshot, gardenScreenshot, codeQuestScreenshot)));
-        studio3.setScreenshots(new ArrayList<>(Arrays.asList(clockworkScreenshot, motobearScreenshot)));
+//        studio.setScreenshots(new ArrayList<>(Arrays.asList(sillyChessScreenshot, funkyAdventureScreenshot)));
+//        studio2.setScreenshots(new ArrayList<>(Arrays.asList(marketScreenshot, gardenScreenshot, codeQuestScreenshot)));
+//        studio3.setScreenshots(new ArrayList<>(Arrays.asList(clockworkScreenshot, motobearScreenshot)));
 
         studio.setAwards(new ArrayList<>(Arrays.asList(award1, award2)));
         studio2.setAwards(new ArrayList<>(List.of(award3)));
