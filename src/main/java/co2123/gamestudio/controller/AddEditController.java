@@ -2,9 +2,7 @@ package co2123.gamestudio.controller;
 
 import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.*;
-import co2123.gamestudio.repository.AwardRepository;
-import co2123.gamestudio.repository.ScreenshotRepository;
-import co2123.gamestudio.repository.StudioRepository;
+import co2123.gamestudio.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,8 +21,10 @@ public class AddEditController {
     @Autowired private StudioRepository studioRepo;
     @Autowired private AwardRepository awardRepo;
     @Autowired private ScreenshotRepository screenshotRepo;
+    @Autowired private ReviewRepository reviewRepo;
+    @Autowired private GenreRepository genreRepo;
 
-//    updated
+    //    updated
     @RequestMapping("editStudio")
     public String editStudioForm(@RequestParam("id") Integer id, Model model) {
 
@@ -123,16 +123,17 @@ public class AddEditController {
     }
 
 //    GAME
+//    updated
     @RequestMapping("newGame")
     public String newGameForm(@RequestParam Integer id, Model model) {
-        Studio foundStudio = findStudio(id);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(id);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
 
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", foundStudio.get());
         model.addAttribute("game", new Game());
-        model.addAttribute("genres", GameStudioApplication.genreList);
+        model.addAttribute("genres", genreRepo.findAll());
         return "forms/newGame";
     }
 
@@ -164,28 +165,31 @@ public class AddEditController {
     }
 
 //    REVIEW
+//    updated
     @RequestMapping("newReview")
     public String newReview(@RequestParam Integer studioid, @RequestParam Integer gameid, Model model) {
-        Studio foundStudio = findStudio(studioid);
-        if (foundStudio == null) {
+        Optional<Studio>  foundStudio = studioRepo.findById(studioid);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
 
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", foundStudio.get());
         model.addAttribute("gameid",gameid);
         model.addAttribute("review", new Review());
         return "forms/newReview";
     }
 
+//    updated
     @RequestMapping("addReview")
     public String addReview(@RequestParam Integer studioid, @RequestParam Integer gameid, @ModelAttribute Review review, Model model) {
-        Studio foundStudio = findStudio(studioid);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(studioid);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
 
+        Studio existingStudio = foundStudio.get();
         Game foundGame = null;
-        for (Game game : foundStudio.getGames()) {
+        for (Game game : existingStudio.getGames()) {
             if (game.getId() == gameid) {
                 foundGame = game;
                 break;
@@ -199,14 +203,10 @@ public class AddEditController {
         review.setReviewDate(LocalDateTime.now());
         review.setGame(foundGame);
 //        review.setId(GameStudioApplication.reviewList.size()+1);
-        GameStudioApplication.reviewList.add(review);
+        reviewRepo.save(review);
+//        GameStudioApplication.reviewList.add(review);
 
-        if(foundGame.getReviews().isEmpty()){
-            foundGame.setReviews(new ArrayList<>());
-        }
-        foundGame.getReviews().add(review);
-
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", existingStudio);
         return "redirect:/studio?id=" + studioid;
     }
 
@@ -368,52 +368,58 @@ public class AddEditController {
     }
 
     //    REVIEW
+//    updated
     @RequestMapping("editReview")
     public String editReview(@RequestParam Integer studioId, @RequestParam Integer reviewId, Model model) {
-        Studio foundStudio = findStudio(studioId);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(studioId);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
 
-        Review foundReview = null;
-        for(Review r : GameStudioApplication.reviewList){
-            if(r.getId() == reviewId){
-                foundReview = r;
-            }
-        }
-
-        if (foundReview == null) {
+        Optional<Review> foundReview = reviewRepo.findById(reviewId);
+        if (foundReview.isEmpty()) {
             return "redirect:/admin";
         }
 
-        model.addAttribute("studio", foundStudio);
-        model.addAttribute("review", foundReview);
+        model.addAttribute("studio", foundStudio.get());
+        model.addAttribute("review", foundReview.get());
         return "forms/editReview";
     }
 
+//    updated
     @RequestMapping("editedReview")
     public String editedReview(@RequestParam Integer studioId, @RequestParam Integer reviewId, @ModelAttribute Review review, Model model) {
-        Review foundReview = null;
-        for(Review r : GameStudioApplication.reviewList){
-            if(r.getId() == reviewId){
-                foundReview = r;
-            }
-        }
-
-        if (foundReview == null) {
+        Optional<Review> foundReview = reviewRepo.findById(reviewId);
+        if (foundReview.isEmpty()) {
             return "redirect:/admin";
         }
+//        Review foundReview = null;
+//        for(Review r : GameStudioApplication.reviewList){
+//            if(r.getId() == reviewId){
+//                foundReview = r;
+//            }
+//        }
+//
+//        if (foundReview == null) {
+//            return "redirect:/admin";
+//        }
+        Review existingReview = foundReview.get();
 
-        foundReview.setReviewerName(review.getReviewerName());
-        foundReview.setComment(review.getComment());
-        foundReview.setRating(review.getRating());
+        existingReview.setReviewerName(review.getReviewerName());
+        existingReview.setComment(review.getComment());
+        existingReview.setRating(review.getRating());
+        reviewRepo.save(existingReview);
 
-        Studio foundStudio = findStudio(studioId);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(studioId);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
+//        Studio foundStudio = findStudio(studioId);
+//        if (foundStudio == null) {
+//            return "redirect:/admin";
+//        }
 
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", foundStudio.get());
         return "redirect:/studio?id=" + studioId;
     }
 
