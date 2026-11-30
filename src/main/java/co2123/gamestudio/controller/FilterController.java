@@ -1,6 +1,5 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.Game;
 import co2123.gamestudio.model.Studio;
 import co2123.gamestudio.repository.StudioRepository;

@@ -1,6 +1,5 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.Studio;
 import co2123.gamestudio.repository.StudioRepository;
 import jakarta.validation.Valid;
@@ -26,13 +25,11 @@ public class AdminController {
         binder.addValidators(new StudioValidator(studioRepo));
     }
 
-//    updated
     @RequestMapping("/admin")
     public String showAdminPage(Model model) {
         model.addAttribute("studios", studioRepo.findAll());
         return "admin";
     }
-
 
     @RequestMapping("/newStudio")
     public String newStudio(Model model) {
@@ -40,7 +37,6 @@ public class AdminController {
         return "forms/newStudio";
     }
 
-//updated
     @RequestMapping("/addStudio")
     public String addStudio(@Valid @ModelAttribute Studio studio, BindingResult result) {
         if (result.hasErrors()) {
@@ -48,14 +44,11 @@ public class AdminController {
         }
 
         System.out.println(studioRepo.count()+1);
-//        System.out.println(GameStudioApplication.studioList.size()+1);
 
         studioRepo.save(studio);
-//        GameStudioApplication.studioList.add(studio);
         return "redirect:/admin";
     }
 
-//    updated
     @RequestMapping("/studio")
     public String listStudio(@RequestParam Integer id, Model model) {
 
@@ -63,16 +56,6 @@ public class AdminController {
         if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
-
-//        for(Studio a :  GameStudioApplication.studioList) {
-//            if(a.getId() == id) {
-//                foundStudio = a;
-//            }
-//        }
-
-//        if(foundStudio == null) {
-//            return "redirect:/admin";
-//        }
 
         model.addAttribute("studio", foundStudio.get());
         return "studioSummary";

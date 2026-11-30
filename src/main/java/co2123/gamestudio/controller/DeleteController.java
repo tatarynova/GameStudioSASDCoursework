@@ -1,6 +1,5 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.*;
 import co2123.gamestudio.repository.AwardRepository;
 import co2123.gamestudio.repository.ReviewRepository;

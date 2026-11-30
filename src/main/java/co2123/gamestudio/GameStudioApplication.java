@@ -15,15 +15,10 @@ import java.util.List;
 @SpringBootApplication
 public class GameStudioApplication implements CommandLineRunner {
 
-//    AWARDS updated
     @Autowired private AwardRepository awardRepo;
-//    SCREENSHOT updated
     @Autowired private ScreenshotRepository screenshotRepo;
-//    REVIEW updated
     @Autowired private ReviewRepository reviewRepo;
-//    GENRE updated
     @Autowired private GenreRepository genreRepo;
-//    STUDIO AND STUDIO PROFILE updated
     @Autowired private StudioRepository studioRepo;
 
 
