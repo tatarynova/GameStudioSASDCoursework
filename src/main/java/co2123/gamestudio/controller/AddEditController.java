@@ -137,30 +137,27 @@ public class AddEditController {
         return "forms/newGame";
     }
 
+//    updated
     @RequestMapping("addGame")
     public String addGame(@RequestParam Integer studioid, @RequestParam List<Integer> genreIds, @ModelAttribute Game game, Model model) {
-        Studio foundStudio = findStudio(studioid);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(studioid);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
 
-        if(foundStudio.getGames() == null || foundStudio.getGames().isEmpty()){
-            foundStudio.setGames(new ArrayList<>());
-        }
+        Studio existingStudio = foundStudio.get();
+        game.setStudio(existingStudio);
 
         game.setGenres(new ArrayList<>());
         for(Integer genreId : genreIds){
-            game.getGenres().add(GameStudioApplication.genreList.get(genreId-1));
+            game.getGenres().add(genreRepo.findById(genreId).get());
         }
 
         game.setReviews(new ArrayList<>());
-        game.setStudio(foundStudio);
-//        game.setId(GameStudioApplication.gameList.size()+1);
-        GameStudioApplication.gameList.add(game);
+        existingStudio.getGames().add(game);
+        studioRepo.save(existingStudio);
 
-        foundStudio.getGames().add(game);
-
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", existingStudio);
         return "redirect:/studio?id=" + studioid;
     }
 
@@ -303,15 +300,17 @@ public class AddEditController {
     }
 
 //    GAME
+//    updated
     @RequestMapping("editGame")
     public String editGameForm(@RequestParam Integer studioid, @RequestParam Integer gameid, Model model) {
-        Studio foundStudio = findStudio(studioid);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(studioid);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
+        Studio existingStudio = foundStudio.get();
 
         Game foundGame = null;
-        for (Game game : foundStudio.getGames()) {
+        for (Game game : existingStudio.getGames()) {
             if (game.getId() == gameid) {
                 foundGame = game;
                 break;
@@ -322,21 +321,22 @@ public class AddEditController {
             return "redirect:/admin";
         }
 
-        model.addAttribute("studio", foundStudio);
+        model.addAttribute("studio", existingStudio);
         model.addAttribute("game", foundGame);
-        model.addAttribute("genres", GameStudioApplication.genreList);
+        model.addAttribute("genres", genreRepo.findAll());
         return "forms/editGame";
     }
 
     @RequestMapping("editedGame")
     public String submittedEditGameForm(@RequestParam Integer studioid, @RequestParam Integer gameid, @RequestParam(required = false) List<Integer> genreIds, @ModelAttribute Game game, Model model) {
-        Studio foundStudio = findStudio(studioid);
-        if (foundStudio == null) {
+        Optional<Studio> foundStudio = studioRepo.findById(studioid);
+        if (foundStudio.isEmpty()) {
             return "redirect:/admin";
         }
+        Studio existingStudio = foundStudio.get();
 
         Game foundGame = null;
-        for (Game d : foundStudio.getGames()) {
+        for (Game d : existingStudio.getGames()) {
             if (d.getId() == gameid) {
                 foundGame = d;
                 break;
@@ -349,7 +349,6 @@ public class AddEditController {
 
         foundGame.setTitle(game.getTitle());
         foundGame.setPrice(game.getPrice());
-        foundGame.setGenres(game.getGenres());
         foundGame.setDescription(game.getDescription());
         foundGame.setDifficultyLevel(game.getDifficultyLevel());
 
@@ -359,11 +358,15 @@ public class AddEditController {
             foundGame.getGenres().clear();
         }
 
-        for(Integer genreId : genreIds){
-            foundGame.getGenres().add(GameStudioApplication.genreList.get(genreId-1));
+        if (genreIds != null) {
+            for(Integer genreId : genreIds){
+                foundGame.getGenres().add(genreRepo.findById(genreId).get());
+            }
         }
 
-        model.addAttribute("studio", foundStudio);
+
+        studioRepo.save(existingStudio);
+        model.addAttribute("studio", existingStudio);
         return "redirect:/studio?id=" + studioid;
     }
 
