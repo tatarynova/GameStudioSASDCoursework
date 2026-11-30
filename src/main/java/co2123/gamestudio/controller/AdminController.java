@@ -23,7 +23,7 @@ public class AdminController {
 
     @InitBinder
     public void initBinder(WebDataBinder binder) {
-        binder.addValidators(new StudioValidator());
+        binder.addValidators(new StudioValidator(studioRepo));
     }
 
 //    updated

@@ -1,12 +1,17 @@
 package co2123.gamestudio.controller;
 
-import co2123.gamestudio.GameStudioApplication;
 import co2123.gamestudio.model.Studio;
+import co2123.gamestudio.repository.StudioRepository;
 import org.springframework.validation.Errors;
 import org.springframework.validation.ValidationUtils;
 import org.springframework.validation.Validator;
 
 public class StudioValidator implements Validator {
+    private final StudioRepository studioRepo;
+
+    public StudioValidator(StudioRepository studioRepo) {
+        this.studioRepo = studioRepo;
+    }
 
     @Override
     public boolean supports(Class<?> clazz) {
@@ -25,13 +30,12 @@ public class StudioValidator implements Validator {
             errors.rejectValue("specialism", "", "Specialism must be 50 characters or fewer.");
         }
 
-        for(Studio a : GameStudioApplication.studioList){
-            if(a.getName().equals(studio.getName())){
+        for(Studio a : studioRepo.findAll()) {
+            if(a.getName().equalsIgnoreCase(studio.getName())){
                 errors.rejectValue("name", "", "Studio name already exists.");
+                break;
             }
         }
-
-
 
     }
 }

@@ -53,8 +53,8 @@ public class GameStudioApplication implements CommandLineRunner {
         Genre adventure = new Genre();
         adventure.setName("Adventure");
 
-        genreRepo.save(adventure);
         genreRepo.save(strategy);
+        genreRepo.save(adventure);
 
         //Creating 2 Games then saving the studio with games
         Game sillyChess = new Game();
