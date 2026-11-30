@@ -17,7 +17,8 @@ public class Game {
     @JoinColumn
     private Studio studio;
 
-    @OneToMany(mappedBy = "game")
+    @OneToMany(mappedBy = "game",
+                cascade = CascadeType.ALL)
     private List<Review> reviews;
 
     @ManyToMany

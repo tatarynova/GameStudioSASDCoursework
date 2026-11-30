@@ -21,10 +21,12 @@ public class Studio {
     @JoinColumn
     private StudioProfile profile;
 
-    @OneToMany(mappedBy = "studio")
+    @OneToMany(mappedBy = "studio",
+                cascade = CascadeType.ALL)
     private List<Screenshot> screenshots;
 
-    @OneToMany(mappedBy = "studio")
+    @OneToMany(mappedBy = "studio",
+                cascade = CascadeType.REMOVE)
     private List<Award> awards;
 
     public int getId() {
